@@ -2,7 +2,7 @@ from agno.agent import Agent
 from agno.models.openai import OpenAIChat
 from agno.tools.yfinance import YFinanceTools
 
-openai_key = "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"
+openai_key = "XXXXX"
 
 agent = Agent(
     model=OpenAIChat(id="gpt-4o-mini",api_key=openai_key),

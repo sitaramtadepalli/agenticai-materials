@@ -5,7 +5,7 @@ from agno.models.openai import OpenAIChat
 from agno.storage.sqlite import SqliteStorage
 from agno.vectordb.lancedb import LanceDb, SearchType
 
-openai_key = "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"
+openai_key = "xxxx"
 
 # Load Agno documentation in a knowledge base
 # You can also use `https://docs.agno.com/llms-full.txt` for the full documentation

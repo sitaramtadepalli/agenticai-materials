@@ -59,7 +59,7 @@ class WeatherMCPServer:
     
     def get_weather(self, city: str, units: str = "metric") -> Dict[str, Any]:
         """Get current weather for a city"""
-        api_key = os.getenv('OPENWEATHERMAP_API_KEY', 'd501a4c6ec75fe091f6096cbb0b449ec')
+        api_key = os.getenv('OPENWEATHERMAP_API_KEY', 'xxxx')
         
         if api_key == 'demo_key':
             # Return mock data for demo
