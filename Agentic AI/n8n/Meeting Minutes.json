@@ -1,0 +1,236 @@
+{
+  "name": "Meeting Minutes",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1_XvxAR7BSi1wd9eJYHHRx9pUdPWn_z2p",
+          "mode": "list",
+          "cachedResultName": "Meeting Minutes",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1_XvxAR7BSi1wd9eJYHHRx9pUdPWn_z2p"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -64
+      ],
+      "id": "6bbaa3f0-7f1f-41f2-a3d4-b1d9abdc9c0a",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "7G1MF2IJg6rE9NCz",
+          "name": "Google OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.webContentLink }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -144,
+        -64
+      ],
+      "id": "61b88db0-0aa6-4136-a62c-890250d8f6fb",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        64,
+        -64
+      ],
+      "id": "77748108-eed3-4fcc-ab23-c7c8af533113",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "ebF08ANcNlkdrJF3",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are an assistant that produces minutes of meetings from transcripts, with summary, key discussion points, takeaways and action items with owners, in HTML Format",
+              "role": "system"
+            },
+            {
+              "content": "=Below is an extract transcript of a Denver council meeting. Please write minutes in HTML Format, including a summary with attendees, location and date; discussion points; takeaways; and action items with owners. {{ $json.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        256,
+        -64
+      ],
+      "id": "921b6220-21e9-4957-a275-ce1f75cf7c2c",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ebF08ANcNlkdrJF3",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "14S60QebYfKbVwH289BDt6EWzBpfi-4kh9ROaKQgmXJE",
+          "mode": "list",
+          "cachedResultName": "Test Students",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14S60QebYfKbVwH289BDt6EWzBpfi-4kh9ROaKQgmXJE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14S60QebYfKbVwH289BDt6EWzBpfi-4kh9ROaKQgmXJE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        608,
+        -64
+      ],
+      "id": "14572aa9-e98c-4aaf-8c42-c23415be09ed",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mBulkSwhncuBzHsh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "=Meeting Minutes for {{ $('HTTP Request').item.json.name }}",
+        "message": "=Meeting Minutes: {{ $('Message a model').item.json.message.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        816,
+        -64
+      ],
+      "id": "c6115797-a01c-4ca7-80c1-75a760de2a5e",
+      "name": "Send a message",
+      "webhookId": "3597d2a7-f8c0-45a7-8ec3-a932bfe0c468",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "cUI17tEoe4TM8nNw",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9638b07b-6c17-433e-bb39-009105b9c249",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fb88267f6ed1e768fbd4634f213898755fc679d6cdaf871fd9631e34686be546"
+  },
+  "id": "ZHtTfGchB5TJJ47M",
+  "tags": []
+}

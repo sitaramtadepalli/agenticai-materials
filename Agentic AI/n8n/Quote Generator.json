@@ -1,0 +1,203 @@
+{
+  "name": "Quote Generator",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        224
+      ],
+      "id": "a33c8af6-1f9e-489a-9f3d-605dd84f9e9e",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        272,
+        448
+      ],
+      "id": "c7196050-8389-416a-b6f8-c370760aa6dc",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ebF08ANcNlkdrJF3",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Motivational quote",
+        "message": "={{ $('Quotes Generator').item.json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        976,
+        224
+      ],
+      "id": "838722b8-aec5-4fab-8a56-3523e0d7c1e4",
+      "name": "Send Quote",
+      "webhookId": "8c4468d7-a61b-4b6d-bdb3-f11f8daf24a5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "cUI17tEoe4TM8nNw",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        32
+      ],
+      "id": "23b58acc-b0ba-4a24-9f6b-cf1a47788ae0",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Create a motivational quote, give just a quote itself, no extra text.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        336,
+        224
+      ],
+      "id": "15a39f48-49ca-4e47-b0d3-07df32ed67a3",
+      "name": "Quotes Generator"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "14S60QebYfKbVwH289BDt6EWzBpfi-4kh9ROaKQgmXJE",
+          "mode": "list",
+          "cachedResultName": "Test Students",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14S60QebYfKbVwH289BDt6EWzBpfi-4kh9ROaKQgmXJE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14S60QebYfKbVwH289BDt6EWzBpfi-4kh9ROaKQgmXJE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        688,
+        224
+      ],
+      "id": "299563f2-0c0c-4ecb-874c-bdc2d4f086fb",
+      "name": "Fetch Emails",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mBulkSwhncuBzHsh",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Quotes Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Quotes Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Quotes Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quotes Generator": {
+      "main": [
+        [
+          {
+            "node": "Fetch Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Emails": {
+      "main": [
+        [
+          {
+            "node": "Send Quote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "353b0f07-4301-4abb-8307-82fd70ef37f3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fb88267f6ed1e768fbd4634f213898755fc679d6cdaf871fd9631e34686be546"
+  },
+  "id": "0MgXRZeekDQADCdb",
+  "tags": []
+}
